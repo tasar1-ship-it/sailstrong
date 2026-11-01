@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SailStrong">
+<meta name="theme-color" content="#0B2545">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>SailStrong</title>
+<style>
+  /* --------- Reset & base --------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: #0B2545;
+    color: #EEF4ED;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  :root {
+    --c-deep: #0B2545;
+    --c-mid: #134074;
+    --c-accent: #8DA9C4;
+    --c-text: #EEF4ED;
+    --c-muted: rgba(238, 244, 237, 0.72);
+    --c-line: rgba(141, 169, 196, 0.18);
+    --c-card: rgba(255, 255, 255, 0.06);
+    --c-card-hover: rgba(255, 255, 255, 0.10);
+    --c-gold: #F4C430;
+    --c-green: #50C878;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* --------- App shell --------- */
+  #app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-top);
+  }
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 20px 100px;
+  }
+
+  /* --------- Header --------- */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 8px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .header h1 .brand-mark { color: var(--c-accent); }
+  .date-line { font-size: 13px; color: var(--c-muted); margin-top: 2px; }
+  .streak-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 8px 12px; border-radius: 999px;
+    font-weight: 700; font-size: 14px;
+  }
+
+  /* --------- Coach motivation strip --------- */
+  .moto-strip {
+    background: linear-gradient(90deg, rgba(244, 196, 48, 0.12), rgba(244, 196, 48, 0.02));
+    border-left: 3px solid var(--c-gold);
+    padding: 10px 14px;
+    margin: 8px 0 18px;
+    border-radius: 4px 12px 12px 4px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgba(238, 244, 237, 0.85);
+    font-style: italic;
+  }
+  .moto-strip .moto-label {
+    display: inline-block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--c-gold);
+    font-weight: 700;
+    font-style: normal;
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+
+  /* --------- Group flag header --------- */
+  .group-banner {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, var(--c-mid) 0%, rgba(19, 64, 116, 0.4) 100%);
+    border: 1px solid var(--c-line);
+    border-radius: 18px;
+    padding: 18px 18px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+  .group-banner::after {
+    content: "";
+    position: absolute;
+    right: -40px; bottom: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(141, 169, 196, 0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .group-flag {
+    flex-shrink: 0;
+    width: 56px; height: 38px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    animation: flutter 4s ease-in-out infinite;
+  }
+  @keyframes flutter {
+    0%, 100% { transform: skewY(0deg); }
+    50% { transform: skewY(-2deg); }
+  }
+  .group-banner .group-meta { flex: 1; }
+  .group-banner .group-eyebrow {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--c-accent); font-weight: 700;
+  }
+  .group-banner .group-name {
+    font-size: 30px; font-weight: 800;
+    letter-spacing: -0.5px; margin-top: 2px;
+  }
+  .group-banner .group-sub {
+    font-size: 13px; color: var(--c-muted); margin-top: 2px;
+  }
+
+  /* --------- Partial completion banner --------- */
+  .partial-banner {
+    background: linear-gradient(90deg, rgba(244, 196, 48, 0.18), rgba(244, 196, 48, 0.04));
+    border: 1px solid rgba(244, 196, 48, 0.4);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: var(--c-gold);
+    font-weight: 600;
+  }
+
+  /* --------- Exercise card --------- */
+  .ex-list { display: flex; flex-direction: column; gap: 10px; }
+  .ex-card {
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .ex-card:active { background: var(--c-card-hover); transform: scale(0.99); }
+  .ex-card.done { background: rgba(80, 200, 120, 0.10); border-color: rgba(80, 200, 120, 0.4); }
+  .ex-check {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--c-accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .ex-card.done .ex-check { background: var(--c-green); border-color: var(--c-green); }
+  .ex-card.done .ex-check::after {
+    content: "✓"; color: white; font-weight: 800; font-size: 16px;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 16px; font-weight: 700; }
+  .ex-target { font-size: 13px; color: var(--c-accent); margin-top: 2px; }
+  .ex-tag {
+    flex-shrink: 0;
+    font-size: 10px;
+    background: rgba(244, 196, 48, 0.15);
+    color: var(--c-gold);
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* --------- Section heads --------- */
+  .section-head {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--c-muted);
+    font-weight: 700; margin: 22px 0 10px;
+  }
+
+  /* --------- Preview rail --------- */
+  .preview-rail {
+    display: flex; gap: 8px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+    margin: 0 -20px;
+    padding-left: 20px; padding-right: 20px;
+  }
+  .preview-rail::-webkit-scrollbar { display: none; }
+  .preview-day {
+    flex-shrink: 0;
+    width: 64px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .preview-day .pd-dow {
+    font-size: 10px; color: var(--c-muted);
+    text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+  }
+  .preview-day .pd-flag {
+    width: 32px; height: 22px;
+    margin: 6px auto 4px;
+    border-radius: 2px;
+  }
+  .preview-day .pd-name {
+    font-size: 10px; font-weight: 700;
+    color: var(--c-accent);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* --------- Bottom nav --------- */
+  .nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(11, 37, 69, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--c-line);
+    display: flex;
+    padding: 8px 0 calc(8px + var(--safe-bot));
+    z-index: 10;
+  }
+  .nav button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--c-muted);
+    padding: 8px 4px;
+    font-family: inherit;
+    font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .nav button.active { color: var(--c-text); }
+  .nav button svg { width: 22px; height: 22px; }
+
+  /* --------- Exercise detail --------- */
+  .ex-detail { display: flex; flex-direction: column; height: 100%; text-align: center; }
+  .back-btn {
+    background: transparent; border: none;
+    color: var(--c-accent);
+    font-size: 16px; font-weight: 600;
+    padding: 8px 0;
+    cursor: pointer;
+    align-self: flex-start;
+    font-family: inherit;
+  }
+  .ex-detail-name {
+    font-size: 32px; font-weight: 800;
+    letter-spacing: -0.8px; margin-top: 10px;
+  }
+  .ex-detail-cue {
+    font-size: 14px; color: var(--c-accent);
+    margin-top: 6px; line-height: 1.4;
+  }
+  .ex-detail-note {
+    font-size: 12px; color: var(--c-muted);
+    margin-top: 6px; font-style: italic;
+  }
+
+  .coach-tip {
+    text-align: left;
+    background: linear-gradient(135deg, rgba(244, 196, 48, 0.10), rgba(244, 196, 48, 0.02));
+    border: 1px solid rgba(244, 196, 48, 0.3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 16px 0 0;
+  }
+  .coach-tip .coach-eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--c-gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .coach-tip .coach-text {
+    font-size: 14px;
+    line-height: 1.45;
+    color: rgba(238, 244, 237, 0.92);
+  }
+
+  .ex-detail-display {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .timer-circle {
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 6px solid var(--c-line);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    position: relative;
+  }
+  .timer-circle.running { border-color: var(--c-accent); }
+  .timer-circle.finished {
+    border-color: var(--c-green);
+    animation: pulse 0.6s ease;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  .timer-num {
+    font-size: 68px; font-weight: 800;
+    letter-spacing: -2px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-label {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--c-muted);
+    font-weight: 700; margin-top: 8px;
+  }
+  .rep-display { text-align: center; }
+  .rep-num {
+    font-size: 88px; font-weight: 800;
+    letter-spacing: -3px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .rep-target {
+    font-size: 16px; color: var(--c-muted); margin-top: 8px;
+  }
+  .big-btn {
+    background: var(--c-accent);
+    color: var(--c-deep);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 17px; font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+    transition: transform 0.1s ease;
+  }
+  .big-btn:active { transform: scale(0.97); }
+  .big-btn.secondary { background: rgba(255, 255, 255, 0.08); color: var(--c-text); }
+  .big-btn.danger { background: rgba(255, 107, 107, 0.18); color: #FF8888; }
+
+  /* --------- History --------- */
+  .history-streak { text-align: center; padding: 20px 0 10px; }
+  .streak-num {
+    font-size: 88px; font-weight: 800;
+    letter-spacing: -3px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .streak-label {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--c-muted);
+    font-weight: 700; margin-top: 6px;
+  }
+  .sail-fill-wrap {
+    width: 80px; height: 96px;
+    margin: 0 auto 14px;
+    position: relative;
+  }
+  .milestone-badge {
+    background: linear-gradient(135deg, rgba(244, 196, 48, 0.22), rgba(244, 196, 48, 0.06));
+    border: 1px solid rgba(244, 196, 48, 0.5);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 14px 0 4px;
+    text-align: center;
+  }
+  .milestone-badge .mb-eyebrow {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--c-gold);
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .milestone-badge .mb-text {
+    font-size: 15px; font-weight: 700; line-height: 1.4;
+    color: var(--c-text);
+  }
+  .history-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 8px; margin-top: 12px;
+  }
+  .day-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 4px;
+  }
+  .day-cell .dc-num { font-size: 14px; font-weight: 800; }
+  .day-cell .dc-flag { width: 18px; height: 12px; border-radius: 1px; margin-top: 2px; }
+  .day-cell.skip { opacity: 0.35; }
+  .day-cell.done { border-color: rgba(80, 200, 120, 0.6); }
+  .day-cell.partial { border-color: rgba(244, 196, 48, 0.6); }
+
+  /* --------- Settings + Crew --------- */
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .row .label { font-size: 15px; font-weight: 600; }
+  .row .sub { font-size: 12px; color: var(--c-muted); margin-top: 2px; }
+  .toggle {
+    position: relative; width: 50px; height: 30px;
+    background: var(--c-line); border-radius: 999px;
+    cursor: pointer; transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute; top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    background: white; border-radius: 50%;
+    transition: left 0.2s ease;
+  }
+  .toggle.on { background: var(--c-accent); }
+  .toggle.on::after { left: 23px; }
+  .danger { color: #FF6B6B !important; }
+
+  /* --------- Crew --------- */
+  .crew-share-row {
+    display: flex; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .crew-share-row button {
+    flex: 1;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    padding: 14px 10px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+  .crew-share-row button:active { background: var(--c-card-hover); }
+  .crew-row {
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .crew-row-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .crew-name {
+    font-size: 17px; font-weight: 700;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 65%;
+  }
+  .crew-edit-link {
+    font-size: 12px; color: var(--c-accent);
+    background: transparent; border: none;
+    cursor: pointer; font-family: inherit;
+    padding: 4px 8px;
+  }
+  .crew-buttons { display: flex; gap: 8px; }
+  .crew-buttons a {
+    flex: 1;
+    background: var(--c-accent);
+    color: var(--c-deep);
+    text-decoration: none;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .crew-buttons a:active { opacity: 0.8; }
+  .crew-buttons a.week { background: rgba(141, 169, 196, 0.25); color: var(--c-text); }
+  .crew-empty {
+    text-align: center;
+    color: var(--c-muted);
+    font-size: 13px;
+    padding: 20px 0;
+    line-height: 1.5;
+  }
+  .add-crew-btn {
+    background: rgba(80, 200, 120, 0.15);
+    color: var(--c-green);
+    border: 1px dashed rgba(80, 200, 120, 0.4);
+    padding: 14px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .add-crew-btn:active { background: rgba(80, 200, 120, 0.25); }
+
+  /* --------- Form --------- */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--c-muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--c-accent);
+  }
+  .form-help {
+    font-size: 11px;
+    color: var(--c-muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* --------- Waves & confetti --------- */
+  .waves {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .waves.show { opacity: 1; }
+  .wave {
+    position: absolute;
+    bottom: 0; left: -20%;
+    width: 140%; height: 80px;
+    background: radial-gradient(ellipse at center top, transparent 60%, rgba(141, 169, 196, 0.3) 100%);
+    animation: waveMove 3s ease-in-out infinite;
+  }
+  @keyframes waveMove {
+    0%, 100% { transform: translateX(0) scaleY(1); }
+    50% { transform: translateX(-40px) scaleY(1.2); }
+  }
+  .confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .confetti span {
+    position: absolute;
+    width: 8px; height: 12px;
+    top: -20px;
+    animation: fall 1.6s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  }
+
+  /* --------- Toast --------- */
+  .toast {
+    position: fixed;
+    bottom: calc(100px + var(--safe-bot));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14px; font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="screen" class="screen"></div>
+  <div id="waves" class="waves"><div class="wave"></div></div>
+  <nav class="nav" id="nav">
+    <button data-screen="today" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      Today
+    </button>
+    <button data-screen="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      History
+    </button>
+    <button data-screen="crew">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Crew
+    </button>
+    <button data-screen="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================
+ * SailStrong v4 — vanilla JS, var + function declarations only
+ * v4 changes vs v3 (see docs/sailstrong_v3_test_state.md for findings):
+ *  - H1: multi-side time-based exercises now require an explicit
+ *        Start tap for side 2 (no 800ms auto-advance — a 12yo cannot
+ *        switch sides for side plank or single-leg balance in <1s)
+ *  - L1: exercise/meta strings now wrapped in esc() — XSS hardening
+ *        for the day someone adds an apostrophe or "<" to a coach tip
+ *  - M2: ensureAudio() called at timer-end so the finish beep survives
+ *        backgrounding (iOS auto-suspends AudioContext on screen-lock)
+ *  - L2: crew phone validator now caps at 24 chars (E.164 max is
+ *        15 digits + separators)
+ *  - M1: rotation-mismatch entry rebuild now preserves overlapping
+ *        completed IDs + surfaces a one-time toast instead of silent wipe
+ *  - M4: daysBetween() now carries a DST-safety comment so a future
+ *        maintainer doesn't swap Math.round for Math.floor and break
+ *        streak math twice a year
+ *  - SW: cache name bumped to "sailstrong-v4" so v3 caches purge cleanly
+ *
+ * v3 changes (carried forward, summary):
+ *  - B1: SMS href escaped (was XSS via crew phone field)
+ *  - B2: localStorage corruption preserves raw value to <key>_corrupt_<ts>; toast surfaces it
+ *  - B3+M1+M2: timer is wall-clock anchored, all setIntervals/setTimeouts tracked + cleared on nav
+ *  - H1: shared AudioContext, resumed on first user gesture
+ *  - H2: Vibration toggle hidden on iOS (navigator.vibrate is Android-only)
+ *  - H3: future-dated log entries pruned on init; group consistency verified on load
+ *  - H4: SW registration adds controllerchange-reload + real warn on failure
+ *  - M3: Reset all + Clear crew now require two confirms
+ *  - L5: phone field validated against permissive intl regex on save
+ *  - N3: removed dead theme:"ocean" config from ss_settings
+ * ============================================================ */
+
+/* -------- Storage keys -------- */
+var KEY_ANCHOR = "ss_anchor";
+var KEY_LOG = "ss_log";
+var KEY_STREAK = "ss_streak";
+var KEY_SETTINGS = "ss_settings";
+var KEY_LAST_ACTIVE = "ss_last_active";
+var KEY_CREW = "ss_crew";
+
+/* -------- Exercise library -------- */
+var GROUPS = ["core", "arms", "legs"];
+var GROUP_META = {
+  core: { name: "Core", flagId: "flag-b", note: "Hiking power & stability" },
+  arms: { name: "Arms", flagId: "flag-p", note: "Mainsheet & sail handling" },
+  legs: { name: "Legs", flagId: "flag-g", note: "Hiking endurance & balance" }
+};
+
+var EXERCISES = {
+  core: [
+    { id: "c1", name: "Plank", type: "time", seconds: 60, target: "60s hold", cue: "Straight line shoulder-to-heel", note: "Builds hiking endurance" },
+    { id: "c2", name: "Side plank", type: "time", seconds: 30, target: "30s each side", cue: "Hips up, stack feet", note: "Side-deck strength", sides: 2 },
+    { id: "c3", name: "Hollow body hold", type: "time", seconds: 30, target: "30s", cue: "Lower back pressed to floor", note: "Core stability" },
+    { id: "c4", name: "Dead bug", type: "reps", reps: 10, target: "10 reps each side", cue: "Slow, opposite arm + leg", note: "Coordination" },
+    { id: "c5", name: "Russian twist", type: "reps", reps: 20, target: "20 reps", cue: "Use one dumbbell, feet off floor", note: "Trim adjustments" },
+    { id: "c6", name: "V-ups", type: "reps", reps: 12, target: "12 reps", cue: "Touch toes at top", note: "Explosive sit-up power" },
+    { id: "c7", name: "Chair hiking hold", type: "time", seconds: 45, target: "45s", cue: "Sit on chair edge, lean back ~30°, legs straight", note: "Direct Optimist hiking simulation", sailingKey: true }
+  ],
+  arms: [
+    { id: "a1", name: "Push-ups", type: "reps", reps: 12, target: "12 reps", cue: "Elbows ~45°, not flared", note: "Mainsheet pull power" },
+    { id: "a2", name: "Pike push-ups", type: "reps", reps: 8, target: "8 reps", cue: "Hips high, head toward floor", note: "Shoulder strength" },
+    { id: "a3", name: "Dumbbell shoulder press", type: "reps", reps: 10, target: "10 reps", cue: "Press straight up", note: "Sail handling" },
+    { id: "a4", name: "Bent-over rows", type: "reps", reps: 10, target: "10 reps", cue: "Flat back, pull to ribs", note: "Sheet trimming" },
+    { id: "a5", name: "Bicep curls", type: "reps", reps: 12, target: "12 reps", cue: "No swinging", note: "Grip endurance" },
+    { id: "a6", name: "Tricep dips on chair", type: "reps", reps: 10, target: "10 reps", cue: "Elbows back, not flared", note: "Rigging strength" },
+    { id: "a7", name: "Plank-to-push-up", type: "reps", reps: 8, target: "8 reps total", cue: "Plank → push-up → plank", note: "Combined power" }
+  ],
+  legs: [
+    { id: "l1", name: "Bodyweight squats", type: "reps", reps: 15, target: "15 reps", cue: "Knees track over toes", note: "Base leg strength" },
+    { id: "l2", name: "Wall sit", type: "time", seconds: 60, target: "60s (build to 90s)", cue: "Thighs parallel to floor", note: "Hiking quad endurance", sailingKey: true },
+    { id: "l3", name: "Forward lunges", type: "reps", reps: 10, target: "10 each leg", cue: "Front knee 90°", note: "Boat balance" },
+    { id: "l4", name: "Reverse lunges", type: "reps", reps: 10, target: "10 each leg", cue: "Step back, lower straight down", note: "Stability" },
+    { id: "l5", name: "Calf raises", type: "reps", reps: 20, target: "20 reps", cue: "Slow down on the way back", note: "Foot strength" },
+    { id: "l6", name: "Glute bridges", type: "reps", reps: 15, target: "15 reps", cue: "Squeeze at top", note: "Posterior chain" },
+    { id: "l7", name: "Single-leg balance", type: "time", seconds: 30, target: "30s each leg", cue: "Eyes open, steady", note: "Direct Optimist boat balance", sailingKey: true, sides: 2 }
+  ]
+};
+
+/* -------- Pre-baked Coach content -------- */
+var COACH = {
+  exerciseTips: {
+    c1: [
+      "Squeeze your butt and brace your abs like someone's about to punch you. Plank stops being a back exercise the moment you do that.",
+      "If your hips sag, drop down. Bad form for 60s is worse than perfect form for 30s.",
+      "On the boat: this is exactly the position you hold when fully hiked. Train it here, feel it there."
+    ],
+    c2: [
+      "Stack your hips. Don't let the bottom one drop. Same muscles you use trimming on a fast tack.",
+      "Tongue on the roof of your mouth. Sounds weird, but it stabilises your neck and you'll hold longer.",
+      "Look at your top hand the whole time. Keeps the line clean."
+    ],
+    c3: [
+      "Lower back glued to the floor. If there's space, your abs aren't doing the work.",
+      "Gymnasts do this every day. Single best exercise for total core control.",
+      "Imagine you're a banana, just upside down."
+    ],
+    c4: [
+      "Slow is hard. Fast is cheating. Take 4 seconds out, 4 seconds back.",
+      "Opposite arm and leg. Like crawling, but from your back.",
+      "If your lower back arches off the floor, slow down or shorten the range."
+    ],
+    c5: [
+      "Rotate from your ribs, not your shoulders. The dumbbell brushes each hip.",
+      "Feet up makes it twice as hard. Worth it.",
+      "Eyes follow the dumbbell side to side."
+    ],
+    c6: [
+      "Reach for your toes. The higher the reach, the more abs do the work.",
+      "If V-ups are too hard, do tuck-ups (knees to chest) until you can do five clean V-ups.",
+      "Exhale hard at the top. Helps the contraction."
+    ],
+    c7: [
+      "This IS hiking. Same angle, same muscles. The longer you can hold it dry, the longer you hold it wet.",
+      "Toes hooked under the front edge of the seat — like under the toe-strap.",
+      "Conrad's secret: he hits 90 seconds at full extension. That's your end-of-year goal.",
+      "Breathe normally. Holding your breath shortens the hold."
+    ],
+    a1: [
+      "Hands directly under shoulders, elbows track back at 45° — not flared out.",
+      "Touch chest to floor, then push the floor away. You're not lowering — you're pressing earth down.",
+      "Knees option is fine. Bad full push-ups are worse than great knee push-ups."
+    ],
+    a2: [
+      "Hips as high as you can, head pointing at the floor between your hands. Closer to a handstand push-up.",
+      "If shoulders complain, back off. Build up over weeks, not days.",
+      "Stronger version: feet on a chair."
+    ],
+    a3: [
+      "Press straight up. Don't arch your back. If you have to arch, the dumbbells are too heavy.",
+      "Slow on the way down. Two seconds up, three seconds down.",
+      "Squeeze the dumbbells hard. Grip activates the shoulder."
+    ],
+    a4: [
+      "Squeeze your shoulder blades together at the top. Imagine cracking a walnut between them.",
+      "Flat back, no rounding. If you can't keep it flat, hinge less and use lighter weight.",
+      "Pull to your ribs, not your chest. Elbows go past your back."
+    ],
+    a5: [
+      "No swinging. If your shoulders move, the curl is using momentum, not muscle.",
+      "Squeeze hard at the top for one full second.",
+      "Wrist stays straight. No bending."
+    ],
+    a6: [
+      "Elbows track straight back, not flared. If they flare, your shoulders take the hit.",
+      "Lower until your upper arms are parallel to the floor.",
+      "Feet further away = harder. Feet close = easier. Pick your difficulty."
+    ],
+    a7: [
+      "Forearm plank → up to one hand → up to other hand → reverse. That's one rep.",
+      "Slow and controlled. This builds shoulder stability for hard hiking days.",
+      "Keep your hips quiet. They shouldn't twist much."
+    ],
+    l1: [
+      "Knees track over toes, never inward. Drive through the heels on the way up.",
+      "Aim for thighs parallel to the floor. Below parallel if your hips allow.",
+      "Chest up the whole way. If your chest drops, you're folding."
+    ],
+    l2: [
+      "Thighs parallel to the floor, back flat against the wall, shoulders relaxed.",
+      "This is the leg version of c7. Wall sit and chair hiking are your two most race-relevant exercises.",
+      "Goal: 90 seconds. Top sailors hold 2 minutes.",
+      "Don't put your hands on your knees. That's cheating."
+    ],
+    l3: [
+      "Step forward big, drop straight down, front knee at 90°. Don't let the front knee drift past your toes.",
+      "Push off the front heel to come back.",
+      "Eyes forward, chest tall."
+    ],
+    l4: [
+      "Easier on the front knee than forward lunges. Step back, lower straight down.",
+      "Brace your core — this is a balance exercise too.",
+      "Front knee stays over the front foot."
+    ],
+    l5: [
+      "Slow eccentric. Three seconds down. That's where the strength gain happens.",
+      "Calves are how you push the boat forward when you ease the sheet and pump on a wave.",
+      "Pause at the top, squeeze. One full second."
+    ],
+    l6: [
+      "Squeeze your butt at the top. Pause for one second, drop slow.",
+      "Posterior chain. Keeps your back happy when you hike for 90 minutes.",
+      "Heels close to your butt for a bigger contraction."
+    ],
+    l7: [
+      "Eyes open, stare at one fixed point. Don't lock your knee — keep a soft bend.",
+      "On the boat this is what stops you sliding when the puff hits.",
+      "Make it harder: close your eyes for 10 seconds at a time.",
+      "Switch sides without putting the foot down."
+    ]
+  },
+
+  motivation: [
+    "Show up. Half the battle.",
+    "The only sailor who never improved is the one who quit.",
+    "Conrad started exactly here.",
+    "Fitness is the cheapest speed.",
+    "Sailors who train win starts. The fit ones win regattas.",
+    "You don't have to be strong today. You have to start.",
+    "Every rep is a deposit.",
+    "Small days build big seasons.",
+    "Hike harder than the kid next to you. That's the whole game.",
+    "Champions train when they don't feel like it.",
+    "Today is a brick. Stack enough, you have a wall.",
+    "Easy days build hard wins.",
+    "There's no traffic on the extra mile.",
+    "Wind doesn't care if you're tired.",
+    "The boat punishes weak cores. Train the core.",
+    "Conrad's first 49er regatta — 5th from last. Fitness changed that.",
+    "Pain is information. Listen to it, don't run from it.",
+    "The best sailor is the one who lasts until the last race.",
+    "Champions are stubborn about the basics.",
+    "You can't out-tactic out-of-shape.",
+    "Trim is good. Tactics are good. Fitness wins.",
+    "Be the kid the others can't shake on the run.",
+    "Race day is just every training day stacked together."
+  ],
+
+  completion: [
+    "All four. Sail's full ⛵🔥",
+    "That's a workout. Send it to Conrad.",
+    "Crew chief moves.",
+    "Nice. Tomorrow shows up either way.",
+    "That's how you build a season.",
+    "Done. Properly done.",
+    "Strong session.",
+    "Champion behaviour.",
+    "Brick laid. Wall taller.",
+    "That's a deposit."
+  ],
+
+  partial: [
+    "Two down — finish what you started.",
+    "Halfway. Don't quit on yourself now.",
+    "Coming back later? OK. But come back.",
+    "Workout's not over yet.",
+    "You started. Finish."
+  ],
+
+  /* Streak milestones — most-recent-achieved is shown */
+  milestones: [
+    { day: 3, text: "Three days. The hardest part is behind you." },
+    { day: 7, text: "One full week. This is becoming a habit." },
+    { day: 14, text: "Two weeks straight. You're officially in training." },
+    { day: 21, text: "Three weeks. Locked in. Habit is real now." },
+    { day: 30, text: "30 days. A full month of work. The class is taking notice." },
+    { day: 50, text: "50 days. Halfway to a hundred." },
+    { day: 75, text: "75 days. Most kids quit at week 2. You didn't." },
+    { day: 100, text: "ONE HUNDRED DAYS. You're not training anymore. You're a trained athlete." },
+    { day: 150, text: "150 days. This is what dedication looks like." },
+    { day: 200, text: "200 days. Conrad and Dad noticed long ago." },
+    { day: 365, text: "ONE YEAR STRAIGHT. Send this to Conrad — he'll be proud." }
+  ]
+};
+
+/* -------- State -------- */
+var state = {
+  screen: "today",
+  currentExercise: null,
+  todaysMotivation: null,
+  crewEditingId: null
+};
+
+/* -------- Storage helpers -------- */
+var pendingCorruptionToast = null; // surfaced on first render after a corrupted read
+function lsGet(key, fallback) {
+  try {
+    var v = localStorage.getItem(key);
+    if (v === null || v === undefined) return fallback;
+    return JSON.parse(v);
+  } catch (e) {
+    // Preserve the raw value before it gets overwritten by the next write of `key`.
+    // Without this, a single bad write silently destroys (e.g.) a 100-day streak.
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw !== null) {
+        var backupKey = key + "_corrupt_" + Date.now();
+        localStorage.setItem(backupKey, raw);
+        pendingCorruptionToast = "Some saved data was unreadable. A backup was kept (key: " + backupKey + ").";
+      }
+    } catch (e2) { /* quota or storage off — nothing we can do */ }
+    return fallback;
+  }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) {}
+}
+function flushCorruptionToast() {
+  if (pendingCorruptionToast) {
+    showToast(pendingCorruptionToast);
+    pendingCorruptionToast = null;
+  }
+}
+
+/* -------- Platform detection -------- */
+var IS_IOS = (function () {
+  var ua = navigator.userAgent || "";
+  // iPhone / iPad / iPod, plus iPadOS 13+ which masquerades as Mac with touch
+  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+})();
+
+/* -------- Date helpers -------- */
+function todayISO() {
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+function isoToDate(iso) {
+  var p = iso.split("-");
+  return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+function daysBetween(isoA, isoB) {
+  // M4 (v4): Math.round is load-bearing. In Mallorca (CET/CEST), DST creates
+  // 23h-days (spring forward) and 25h-days (fall back). Math.round snaps both
+  // to 1, which keeps streak math + rotation correct across DST. Do NOT swap
+  // for Math.floor or Math.trunc — that silently breaks both twice a year.
+  // If a future maintainer wants to "tidy" this, refactor to component-based
+  // (parse y/m/d, use Date.UTC), don't change the rounding behaviour.
+  var a = isoToDate(isoA);
+  var b = isoToDate(isoB);
+  return Math.round((b - a) / 86400000);
+}
+function addDaysISO(iso, n) {
+  var d = isoToDate(iso);
+  d.setDate(d.getDate() + n);
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+function dowShort(iso) {
+  var d = isoToDate(iso);
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
+}
+function prettyDate(iso) {
+  var d = isoToDate(iso);
+  var dow = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()];
+  var month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()];
+  return dow + " " + month + " " + d.getDate();
+}
+
+/* -------- Init defaults -------- */
+function initDefaults() {
+  if (lsGet(KEY_ANCHOR, null) === null) lsSet(KEY_ANCHOR, todayISO());
+  if (lsGet(KEY_LOG, null) === null) lsSet(KEY_LOG, []);
+  if (lsGet(KEY_STREAK, null) === null) lsSet(KEY_STREAK, 0);
+  if (lsGet(KEY_SETTINGS, null) === null) lsSet(KEY_SETTINGS, { sound: true, vibration: true });
+  if (lsGet(KEY_CREW, null) === null) lsSet(KEY_CREW, []);
+  pruneFutureLogEntries();
+}
+
+/* -------- H3: future-entry guard --------
+ * If the device clock was set forward and a workout was logged for a "future" date,
+ * the log carries that entry forward. Without pruning, `getOrCreateTodaysEntry`
+ * later finds a stale entry on the real arrival of that date. Prune on every init.
+ */
+function pruneFutureLogEntries() {
+  var log = lsGet(KEY_LOG, []);
+  var iso = todayISO();
+  var cleaned = [];
+  var pruned = 0;
+  for (var i = 0; i < log.length; i++) {
+    if (log[i] && log[i].date && log[i].date <= iso) cleaned.push(log[i]);
+    else pruned++;
+  }
+  if (pruned > 0) lsSet(KEY_LOG, cleaned);
+
+  // Repair lastActive if it points to a future date (also a clock-shenanigans symptom).
+  var la = lsGet(KEY_LAST_ACTIVE, null);
+  if (la && la > iso) lsSet(KEY_LAST_ACTIVE, iso);
+}
+
+/* -------- Rotation -------- */
+function groupForISO(iso) {
+  var anchor = lsGet(KEY_ANCHOR, todayISO());
+  var diff = daysBetween(anchor, iso);
+  var idx = ((diff % 3) + 3) % 3;
+  return GROUPS[idx];
+}
+
+/* -------- Daily selection -------- */
+function pickDailySelection(iso) {
+  var grp = groupForISO(iso);
+  var pool = EXERCISES[grp].slice();
+  var picked = [];
+  var sailing = pool.filter(function (e) { return e.sailingKey; });
+  if (sailing.length > 0) {
+    var s = sailing[Math.floor(Math.random() * sailing.length)];
+    picked.push(s);
+    pool = pool.filter(function (e) { return e.id !== s.id; });
+  }
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  while (picked.length < 4 && pool.length > 0) {
+    picked.push(pool.shift());
+  }
+  return {
+    date: iso,
+    group: grp,
+    exerciseIds: picked.map(function (e) { return e.id; }),
+    completed: [],
+    duration_s: 0
+  };
+}
+
+function getOrCreateTodaysEntry() {
+  var log = lsGet(KEY_LOG, []);
+  var iso = todayISO();
+  var expectedGroup = groupForISO(iso);
+  for (var i = 0; i < log.length; i++) {
+    if (log[i].date === iso) {
+      // Sanity: if the existing entry's group disagrees with rotation math
+      // (e.g. anchor changed via Reset all, or time-travel left a stale entry), regenerate.
+      // M1 (v4): preserve any completed IDs that survive into the new selection,
+      // and surface a one-time toast so the user knows why the screen reshuffled.
+      if (log[i].group !== expectedGroup) {
+        var oldCompleted = log[i].completed || [];
+        var fresh = pickDailySelection(iso);
+        var preserved = [];
+        for (var oc = 0; oc < oldCompleted.length; oc++) {
+          if (fresh.exerciseIds.indexOf(oldCompleted[oc]) !== -1) {
+            preserved.push(oldCompleted[oc]);
+          }
+        }
+        fresh.completed = preserved;
+        log[i] = fresh;
+        lsSet(KEY_LOG, log);
+        // Surface once — the toast helper handles render order.
+        try { showToast("Today's exercises were rebuilt — anchor changed."); } catch (e) {}
+        return fresh;
+      }
+      return log[i];
+    }
+  }
+  var entry = pickDailySelection(iso);
+  log.push(entry);
+  lsSet(KEY_LOG, log);
+  return entry;
+}
+
+function updateTodaysEntry(updater) {
+  var log = lsGet(KEY_LOG, []);
+  var iso = todayISO();
+  for (var i = 0; i < log.length; i++) {
+    if (log[i].date === iso) {
+      updater(log[i]);
+      lsSet(KEY_LOG, log);
+      return log[i];
+    }
+  }
+  return null;
+}
+
+/* -------- Streak -------- */
+function bumpStreakIfNeeded() {
+  var iso = todayISO();
+  var lastActive = lsGet(KEY_LAST_ACTIVE, null);
+  var streak = lsGet(KEY_STREAK, 0);
+  if (lastActive === iso) return streak;
+  if (lastActive === null) {
+    streak = 1;
+  } else {
+    var gap = daysBetween(lastActive, iso);
+    if (gap === 1) streak = streak + 1;
+    else if (gap > 1) streak = 1;
+  }
+  lsSet(KEY_STREAK, streak);
+  lsSet(KEY_LAST_ACTIVE, iso);
+  return streak;
+}
+
+function checkStreakReset() {
+  var iso = todayISO();
+  var lastActive = lsGet(KEY_LAST_ACTIVE, null);
+  if (lastActive === null) return;
+  var gap = daysBetween(lastActive, iso);
+  if (gap > 1) lsSet(KEY_STREAK, 0);
+}
+
+/* -------- Coach helpers -------- */
+function pickRandom(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getMilestone(streak) {
+  // Returns most-recent achieved milestone, or null
+  var ms = COACH.milestones;
+  var hit = null;
+  for (var i = 0; i < ms.length; i++) {
+    if (streak >= ms[i].day) hit = ms[i];
+  }
+  return hit;
+}
+
+function refreshMotivation() {
+  state.todaysMotivation = pickRandom(COACH.motivation);
+}
+
+/* -------- Exercise lookup -------- */
+function exById(id) {
+  var keys = ["core", "arms", "legs"];
+  for (var k = 0; k < keys.length; k++) {
+    var arr = EXERCISES[keys[k]];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) return arr[i];
+    }
+  }
+  return null;
+}
+
+/* -------- Flag SVGs -------- */
+function flagSVG(group, w, h) {
+  w = w || 56; h = h || 38;
+  if (group === "core") {
+    return '<svg class="group-flag" viewBox="0 0 56 38" width="' + w + '" height="' + h + '">' +
+      '<rect x="2" y="2" width="52" height="34" fill="#D7263D" stroke="white" stroke-width="2"/></svg>';
+  }
+  if (group === "arms") {
+    return '<svg class="group-flag" viewBox="0 0 56 38" width="' + w + '" height="' + h + '">' +
+      '<rect width="56" height="38" fill="#1B4FA0"/>' +
+      '<rect x="20" y="11" width="16" height="16" fill="white"/></svg>';
+  }
+  return '<svg class="group-flag" viewBox="0 0 56 38" width="' + w + '" height="' + h + '">' +
+    '<rect x="0" y="0" width="9.33" height="38" fill="#F4C430"/>' +
+    '<rect x="9.33" y="0" width="9.33" height="38" fill="#1B4FA0"/>' +
+    '<rect x="18.66" y="0" width="9.33" height="38" fill="#F4C430"/>' +
+    '<rect x="27.99" y="0" width="9.33" height="38" fill="#1B4FA0"/>' +
+    '<rect x="37.32" y="0" width="9.33" height="38" fill="#F4C430"/>' +
+    '<rect x="46.65" y="0" width="10" height="38" fill="#1B4FA0"/></svg>';
+}
+function smallFlag(group, w, h) { return flagSVG(group, w || 32, h || 22); }
+function tinyFlag(group, w, h) { return flagSVG(group, w || 18, h || 12); }
+
+function sailIcon(fillPct) {
+  var f = Math.max(0, Math.min(100, fillPct));
+  var fillY = 96 - (96 * f / 100);
+  return '<svg viewBox="0 0 80 96" width="80" height="96">' +
+    '<defs><clipPath id="sailclip"><path d="M40 6 L70 88 L10 88 Z"/></clipPath></defs>' +
+    '<path d="M40 6 L70 88 L10 88 Z" fill="rgba(255,255,255,0.06)" stroke="#8DA9C4" stroke-width="2"/>' +
+    '<rect x="0" y="' + fillY + '" width="80" height="96" fill="#8DA9C4" clip-path="url(#sailclip)"/>' +
+    '<line x1="40" y1="6" x2="40" y2="92" stroke="#EEF4ED" stroke-width="2"/>' +
+    '<rect x="38" y="92" width="14" height="3" fill="#EEF4ED"/></svg>';
+}
+
+/* -------- HTML escape (for crew names) -------- */
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/* -------- Render: TODAY -------- */
+function renderToday() {
+  var entry = getOrCreateTodaysEntry();
+  var meta = GROUP_META[entry.group];
+  var streak = lsGet(KEY_STREAK, 0);
+  var iso = todayISO();
+  var doneCount = entry.completed.length;
+  var totalCount = entry.exerciseIds.length;
+
+  var html = '';
+  html += '<div class="header">';
+  html += '<div>';
+  html += '<h1>Sail<span class="brand-mark">Strong</span></h1>';
+  html += '<div class="date-line">' + prettyDate(iso) + '</div>';
+  html += '</div>';
+  html += '<div class="streak-badge">🔥 ' + streak + '</div>';
+  html += '</div>';
+
+  if (state.todaysMotivation) {
+    html += '<div class="moto-strip">';
+    html += '<span class="moto-label">Coach</span>';
+    html += esc(state.todaysMotivation);
+    html += '</div>';
+  }
+
+  // Partial completion banner — only if 1-3 done
+  if (doneCount > 0 && doneCount < totalCount) {
+    var partial = pickRandom(COACH.partial);
+    html += '<div class="partial-banner">' + esc(partial) + ' (' + doneCount + '/' + totalCount + ')</div>';
+  }
+
+  html += '<div class="group-banner">';
+  html += flagSVG(entry.group);
+  html += '<div class="group-meta">';
+  html += '<div class="group-eyebrow">Today · ' + dowShort(iso) + '</div>';
+  html += '<div class="group-name">' + esc(meta.name).toUpperCase() + '</div>';
+  html += '<div class="group-sub">' + esc(meta.note) + '</div>';
+  html += '</div>';
+  html += '</div>';
+
+  html += '<div class="ex-list">';
+  for (var i = 0; i < entry.exerciseIds.length; i++) {
+    var ex = exById(entry.exerciseIds[i]);
+    if (!ex) continue;
+    var isDone = entry.completed.indexOf(ex.id) !== -1;
+    html += '<div class="ex-card ' + (isDone ? 'done' : '') + '" data-ex="' + ex.id + '">';
+    html += '<div class="ex-check"></div>';
+    html += '<div class="ex-info">';
+    html += '<div class="ex-name">' + esc(ex.name) + '</div>';
+    html += '<div class="ex-target">' + esc(ex.target) + '</div>';
+    html += '</div>';
+    if (ex.sailingKey) html += '<div class="ex-tag">⛵ Sail</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="section-head">Coming up</div>';
+  html += '<div class="preview-rail">';
+  for (var d = 1; d <= 6; d++) {
+    var fIso = addDaysISO(iso, d);
+    var fGrp = groupForISO(fIso);
+    var fMeta = GROUP_META[fGrp];
+    html += '<div class="preview-day">';
+    html += '<div class="pd-dow">' + dowShort(fIso) + '</div>';
+    html += '<div class="pd-flag">' + smallFlag(fGrp).replace('class="group-flag"', '') + '</div>';
+    html += '<div class="pd-name">' + esc(fMeta.name) + '</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  document.getElementById("screen").innerHTML = html;
+
+  var cards = document.querySelectorAll(".ex-card");
+  for (var k = 0; k < cards.length; k++) {
+    cards[k].addEventListener("click", function () {
+      openExercise(this.getAttribute("data-ex"));
+    });
+  }
+}
+
+/* -------- Render: EXERCISE DETAIL -------- */
+var timerInterval = null;
+var sideAdvanceTimeout = null; // M1: tracked so Back / nav can cancel it
+var completionTimeout = null;  // B3: tracked for the same reason
+var timerEndsAt = 0;           // M2: wall-clock anchor (ms since epoch)
+var timerRemaining = 0;
+var currentSide = 1;
+var totalSides = 1;
+var currentReps = 0;
+
+/* -------- H1: shared AudioContext --------
+ * iOS Safari starts AudioContexts created outside a user gesture in 'suspended'
+ * state. The original code created a fresh context inside setInterval — never
+ * inside a gesture — so the beep silently failed every time. This shared context
+ * is created and resumed on the first Start tap, then reused.
+ */
+var audioCtx = null;
+function ensureAudio() {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) { /* audio just won't play; not fatal */ }
+}
+
+function openExercise(id) {
+  var ex = exById(id);
+  if (!ex) return;
+  state.screen = "exercise";
+  state.currentExercise = ex;
+  setActiveNav(null);
+  renderExercise(ex);
+}
+
+function renderExercise(ex) {
+  totalSides = ex.sides || 1;
+  currentSide = 1;
+  currentReps = 0;
+  timerRemaining = ex.type === "time" ? ex.seconds : 0;
+
+  var tip = pickRandom(COACH.exerciseTips[ex.id] || []);
+
+  var html = '';
+  html += '<div class="ex-detail">';
+  html += '<button class="back-btn" id="backBtn">← Back</button>';
+  html += '<div class="ex-detail-name">' + esc(ex.name) + '</div>';
+  html += '<div class="ex-detail-cue">' + esc(ex.cue) + '</div>';
+  html += '<div class="ex-detail-note">' + esc(ex.note) + '</div>';
+  if (tip) {
+    html += '<div class="coach-tip">';
+    html += '<div class="coach-eyebrow">Coach</div>';
+    html += '<div class="coach-text">' + esc(tip) + '</div>';
+    html += '</div>';
+  }
+  html += '<div class="ex-detail-display" id="exDisplay"></div>';
+  html += '</div>';
+  document.getElementById("screen").innerHTML = html;
+  document.getElementById("backBtn").addEventListener("click", function () {
+    stopTimer();
+    state.screen = "today";
+    setActiveNav("today");
+    renderToday();
+  });
+  renderExerciseDisplay(ex);
+}
+
+function renderExerciseDisplay(ex) {
+  var disp = document.getElementById("exDisplay");
+  if (!disp) return;
+  var html = '';
+  if (ex.type === "time") {
+    var sideLabel = totalSides > 1 ? ('Side ' + currentSide + ' of ' + totalSides) : 'Hold';
+    html += '<div class="timer-circle" id="timerCircle">';
+    html += '<div class="timer-num" id="timerNum">' + timerRemaining + '</div>';
+    html += '<div class="timer-label">' + sideLabel + '</div>';
+    html += '</div>';
+    html += '<button class="big-btn" id="startBtn">Start</button>';
+  } else {
+    html += '<div class="rep-display">';
+    html += '<div class="rep-num" id="repNum">' + currentReps + '</div>';
+    html += '<div class="rep-target">of ' + ex.reps + (totalSides > 1 ? ' · Side ' + currentSide + '/' + totalSides : '') + '</div>';
+    html += '</div>';
+    html += '<button class="big-btn" id="repBtn">+1</button>';
+    html += '<button class="big-btn secondary" id="doneRepBtn">Mark Complete</button>';
+  }
+  disp.innerHTML = html;
+
+  if (ex.type === "time") {
+    document.getElementById("startBtn").addEventListener("click", onTimerButton);
+  } else {
+    document.getElementById("repBtn").addEventListener("click", function () {
+      currentReps = currentReps + 1;
+      var rn = document.getElementById("repNum");
+      if (rn) rn.textContent = currentReps;
+      vibrate(20);
+      if (currentReps >= ex.reps) {
+        if (currentSide < totalSides) {
+          currentSide = currentSide + 1;
+          currentReps = 0;
+          renderExerciseDisplay(ex);
+          showToast("Side " + currentSide + " — go!");
+        } else {
+          completeExercise(ex);
+        }
+      }
+    });
+    document.getElementById("doneRepBtn").addEventListener("click", function () {
+      completeExercise(ex);
+    });
+  }
+}
+
+function onTimerButton() {
+  var ex = state.currentExercise;
+  if (!ex) return;
+  var btn = document.getElementById("startBtn");
+  var circle = document.getElementById("timerCircle");
+
+  // Toggle: pause if running
+  if (timerInterval) {
+    stopTimer();
+    if (btn) btn.textContent = "Resume";
+    if (circle) circle.classList.remove("running");
+    return;
+  }
+
+  // Start (or resume): wake the audio context inside this user gesture
+  ensureAudio();
+
+  if (btn) btn.textContent = "Pause";
+  if (circle) circle.classList.add("running");
+
+  // M2: anchor end time to wall-clock so backgrounding / suspension doesn't desync
+  timerEndsAt = Date.now() + (timerRemaining * 1000);
+
+  timerInterval = setInterval(function () {
+    var msLeft = timerEndsAt - Date.now();
+    timerRemaining = Math.max(0, Math.ceil(msLeft / 1000));
+    var num = document.getElementById("timerNum");
+    if (num) num.textContent = timerRemaining;
+
+    if (msLeft <= 0) {
+      stopTimer();
+      if (circle) {
+        circle.classList.remove("running");
+        circle.classList.add("finished");
+      }
+      // M2 (v4): try to wake AudioContext before beeping. iOS auto-suspends it
+      // when the app is backgrounded, so a 60s plank with screen lock would
+      // otherwise finish silently. Even outside a fresh user gesture, modern
+      // iOS sometimes honours resume() if the original page-level activation
+      // is recent enough. If it doesn't resume, playBeep() exits silently —
+      // the visual finished-state on the timer ring is the fallback signal.
+      ensureAudio();
+      playBeep();
+      vibrate(200);
+
+      if (currentSide < totalSides) {
+        // H1 (v4): no auto-advance. A 12yo cannot reset side-plank form
+        // or switch standing-balance leg in 800ms. Increment side, reset
+        // remaining seconds, re-render — renderExerciseDisplay paints a
+        // fresh "Start" button which the user taps when ready. Mirrors the
+        // reps-flow above (lines ~1353–1357) for consistency.
+        // The brief setTimeout guards against re-entering before the
+        // finished-state visual settles, and against the user navigating
+        // away in the same tick.
+        sideAdvanceTimeout = setTimeout(function () {
+          sideAdvanceTimeout = null;
+          if (state.screen !== "exercise" || !document.getElementById("exDisplay")) return;
+          currentSide = currentSide + 1;
+          timerRemaining = ex.seconds;
+          renderExerciseDisplay(ex);
+          showToast("Side " + currentSide + " — set up, then tap Start");
+        }, 400);
+      } else {
+        completionTimeout = setTimeout(function () {
+          completionTimeout = null;
+          if (state.screen !== "exercise") return; // B3: don't auto-complete from a different screen
+          completeExercise(ex);
+        }, 600);
+      }
+    }
+  }, 250); // tighter tick than 1s for smoother visual catch-up after suspension
+}
+
+/* B3+M1: clear EVERYTHING — interval, side-advance timeout, completion timeout.
+ * Called from back button, from go() on nav, and from completeExercise.
+ */
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  if (sideAdvanceTimeout) {
+    clearTimeout(sideAdvanceTimeout);
+    sideAdvanceTimeout = null;
+  }
+  if (completionTimeout) {
+    clearTimeout(completionTimeout);
+    completionTimeout = null;
+  }
+}
+
+function completeExercise(ex) {
+  stopTimer();
+  var entry = updateTodaysEntry(function (e) {
+    if (e.completed.indexOf(ex.id) === -1) e.completed.push(ex.id);
+    e.duration_s = (e.duration_s || 0) + (ex.type === "time" ? (ex.seconds * (ex.sides || 1)) : 30);
+  });
+  bumpStreakIfNeeded();
+  fireConfetti();
+  showToast("Nice — " + ex.name + " done ⛵");
+  setTimeout(function () {
+    state.screen = "today";
+    setActiveNav("today");
+    renderToday();
+    if (entry && entry.completed.length >= entry.exerciseIds.length) {
+      bigCelebration();
+    }
+  }, 700);
+}
+
+/* -------- Render: HISTORY -------- */
+function renderHistory() {
+  var streak = lsGet(KEY_STREAK, 0);
+  var log = lsGet(KEY_LOG, []);
+  var iso = todayISO();
+  var fillPct = Math.min(100, streak * 4);
+  var milestone = getMilestone(streak);
+
+  var html = '';
+  html += '<div class="header"><h1>History</h1></div>';
+
+  html += '<div class="history-streak">';
+  html += '<div class="sail-fill-wrap">' + sailIcon(fillPct) + '</div>';
+  html += '<div class="streak-num">' + streak + '</div>';
+  html += '<div class="streak-label">Day Streak</div>';
+  html += '</div>';
+
+  if (milestone) {
+    html += '<div class="milestone-badge">';
+    html += '<div class="mb-eyebrow">Milestone</div>';
+    html += '<div class="mb-text">' + esc(milestone.text) + '</div>';
+    html += '</div>';
+  }
+
+  html += '<div class="section-head">Last 14 Days</div>';
+  html += '<div class="history-grid">';
+  for (var i = 13; i >= 0; i--) {
+    var dIso = addDaysISO(iso, -i);
+    var entry = null;
+    for (var j = 0; j < log.length; j++) {
+      if (log[j].date === dIso) { entry = log[j]; break; }
+    }
+    var grp = groupForISO(dIso);
+    var status = "skip";
+    if (entry) {
+      if (entry.completed.length >= entry.exerciseIds.length) status = "done";
+      else if (entry.completed.length > 0) status = "partial";
+    }
+    var dn = isoToDate(dIso).getDate();
+    html += '<div class="day-cell ' + status + '">';
+    html += '<div class="dc-num">' + dn + '</div>';
+    html += '<div class="dc-flag">' + tinyFlag(grp).replace('class="group-flag"', '') + '</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="section-head">Legend</div>';
+  html += '<div class="row"><div><div class="label">Green border</div><div class="sub">All 4 done</div></div></div>';
+  html += '<div class="row"><div><div class="label">Yellow border</div><div class="sub">Some done</div></div></div>';
+  html += '<div class="row"><div><div class="label">Faded</div><div class="sub">Skipped</div></div></div>';
+
+  document.getElementById("screen").innerHTML = html;
+}
+
+/* -------- Build report text -------- */
+function buildDailyText() {
+  var entry = getOrCreateTodaysEntry();
+  var meta = GROUP_META[entry.group];
+  var streak = lsGet(KEY_STREAK, 0);
+  var iso = todayISO();
+  var emoji = entry.group === "core" ? "🔴" : (entry.group === "arms" ? "💪" : "🦵");
+  var lines = [];
+  lines.push("🚤 SailStrong — " + prettyDate(iso));
+  lines.push("Today: " + meta.name.toUpperCase() + " " + emoji);
+  for (var i = 0; i < entry.exerciseIds.length; i++) {
+    var ex = exById(entry.exerciseIds[i]);
+    if (!ex) continue;
+    var done = entry.completed.indexOf(ex.id) !== -1;
+    lines.push((done ? "✅" : "⬜️") + " " + ex.name + " (" + ex.target + ")");
+  }
+  lines.push("🔥 Streak: " + streak + " days");
+  return lines.join("\n");
+}
+
+function buildWeeklyText() {
+  var log = lsGet(KEY_LOG, []);
+  var streak = lsGet(KEY_STREAK, 0);
+  var iso = todayISO();
+  var d = isoToDate(iso);
+  var dayOfWeek = d.getDay();
+  var daysSinceMon = (dayOfWeek + 6) % 7;
+  var monIso = addDaysISO(iso, -daysSinceMon);
+  var monthName = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][isoToDate(monIso).getMonth()];
+  var lines = [];
+  lines.push("🚤 SailStrong — Week of " + monthName + " " + isoToDate(monIso).getDate());
+  var dows = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var doneCount = 0;
+  for (var i = 0; i < 7; i++) {
+    var di = addDaysISO(monIso, i);
+    var entry = null;
+    for (var j = 0; j < log.length; j++) {
+      if (log[j].date === di) { entry = log[j]; break; }
+    }
+    var grp = groupForISO(di);
+    var meta = GROUP_META[grp];
+    if (!entry) {
+      lines.push(dows[i] + " — " + meta.name + " ⏭️ skipped");
+    } else {
+      var total = entry.exerciseIds.length;
+      var done = entry.completed.length;
+      var icon = done >= total ? "✅" : (done > 0 ? "🟡" : "⏭️");
+      if (done >= total) doneCount = doneCount + 1;
+      lines.push(dows[i] + " — " + meta.name + " " + icon + " " + done + "/" + total);
+    }
+  }
+  lines.push("🔥 Streak: " + streak + " days");
+  lines.push(doneCount + "/7 days complete");
+  return lines.join("\n");
+}
+
+/* -------- Generic share (no specific recipient) -------- */
+function shareText(text) {
+  if (navigator.share) {
+    navigator.share({ text: text }).catch(function () { copyToClipboard(text); });
+  } else {
+    copyToClipboard(text);
+  }
+}
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      function () { showToast("Copied — paste into WhatsApp."); },
+      function () { fallbackCopy(text); }
+    );
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast("Copied — paste into WhatsApp."); }
+  catch (e) { showToast("Couldn't copy automatically."); }
+  document.body.removeChild(ta);
+}
+
+/* -------- Crew CRUD -------- */
+function loadCrew() { return lsGet(KEY_CREW, []); }
+function saveCrew(arr) { lsSet(KEY_CREW, arr); }
+
+function addCrewMember(name, phone) {
+  var crew = loadCrew();
+  crew.push({
+    id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    name: name,
+    phone: phone
+  });
+  saveCrew(crew);
+}
+
+function updateCrewMember(id, name, phone) {
+  var crew = loadCrew();
+  for (var i = 0; i < crew.length; i++) {
+    if (crew[i].id === id) {
+      crew[i].name = name;
+      crew[i].phone = phone;
+      saveCrew(crew);
+      return;
+    }
+  }
+}
+
+function deleteCrewMember(id) {
+  var crew = loadCrew();
+  crew = crew.filter(function (c) { return c.id !== id; });
+  saveCrew(crew);
+}
+
+function buildSmsHref(phone, body) {
+  // iOS: sms:NUMBER&body=ENCODED on iOS 8+; sms:NUMBER?body=ENCODED works on iOS 13+
+  // Use ?body= which is the documented Apple format and works on modern iOS
+  var cleanPhone = String(phone).replace(/\s/g, "");
+  return "sms:" + cleanPhone + "?body=" + encodeURIComponent(body);
+}
+
+/* -------- Render: CREW -------- */
+function renderCrew() {
+  var crew = loadCrew();
+  var dailyText = buildDailyText();
+  var weeklyText = buildWeeklyText();
+
+  var html = '';
+  html += '<div class="header"><h1>Crew</h1></div>';
+
+  html += '<div class="section-head">Quick share</div>';
+  html += '<div class="crew-share-row">';
+  html += '<button id="quickDay">Share Today</button>';
+  html += '<button id="quickWeek">Share This Week</button>';
+  html += '</div>';
+  html += '<div style="font-size: 11px; color: var(--c-muted); margin-top: 4px; line-height: 1.4;">Opens iOS share sheet — pick anyone.</div>';
+
+  html += '<div class="section-head">My Crew</div>';
+  if (crew.length === 0) {
+    html += '<div class="crew-empty">No crew yet.<br>Add a friend below — tap their name once it\'s saved to send your workout straight to them.</div>';
+  } else {
+    for (var i = 0; i < crew.length; i++) {
+      var c = crew[i];
+      var dHref = buildSmsHref(c.phone, dailyText);
+      var wHref = buildSmsHref(c.phone, weeklyText);
+      html += '<div class="crew-row">';
+      html += '<div class="crew-row-top">';
+      html += '<div class="crew-name">' + esc(c.name) + '</div>';
+      html += '<button class="crew-edit-link" data-edit="' + c.id + '">Edit</button>';
+      html += '</div>';
+      html += '<div class="crew-buttons">';
+      html += '<a href="' + esc(dHref) + '" class="day">Send Today</a>';
+      html += '<a href="' + esc(wHref) + '" class="week">Send Week</a>';
+      html += '</div>';
+      html += '</div>';
+    }
+  }
+
+  html += '<button class="add-crew-btn" id="addCrew">+ Add Crew</button>';
+
+  document.getElementById("screen").innerHTML = html;
+
+  document.getElementById("quickDay").addEventListener("click", function () { shareText(dailyText); });
+  document.getElementById("quickWeek").addEventListener("click", function () { shareText(weeklyText); });
+  document.getElementById("addCrew").addEventListener("click", function () { renderCrewForm(null); });
+
+  var editBtns = document.querySelectorAll("[data-edit]");
+  for (var k = 0; k < editBtns.length; k++) {
+    editBtns[k].addEventListener("click", function () {
+      renderCrewForm(this.getAttribute("data-edit"));
+    });
+  }
+}
+
+function renderCrewForm(editId) {
+  var crew = loadCrew();
+  var existing = null;
+  if (editId) {
+    for (var i = 0; i < crew.length; i++) {
+      if (crew[i].id === editId) { existing = crew[i]; break; }
+    }
+  }
+
+  var html = '';
+  html += '<button class="back-btn" id="backToCrew">← Back to Crew</button>';
+  html += '<div class="header"><h1>' + (existing ? "Edit Crew" : "Add Crew") + '</h1></div>';
+
+  html += '<div class="form-group">';
+  html += '<label class="form-label">Name</label>';
+  html += '<input class="form-input" id="crewName" type="text" placeholder="Tom" value="' + esc(existing ? existing.name : "") + '" autocomplete="off">';
+  html += '</div>';
+
+  html += '<div class="form-group">';
+  html += '<label class="form-label">Mobile number</label>';
+  html += '<input class="form-input" id="crewPhone" type="tel" placeholder="+34 612 345 678" value="' + esc(existing ? existing.phone : "") + '" autocomplete="off">';
+  html += '<div class="form-help">Include the country code with + (e.g. +34 for Spain). Ask Mum or Dad if you\'re not sure.</div>';
+  html += '</div>';
+
+  html += '<button class="big-btn" id="saveCrew">' + (existing ? "Save changes" : "Add to crew") + '</button>';
+  if (existing) {
+    html += '<button class="big-btn danger" id="deleteCrew">Remove from crew</button>';
+  }
+  html += '<button class="big-btn secondary" id="cancelCrew">Cancel</button>';
+
+  document.getElementById("screen").innerHTML = html;
+
+  function back() {
+    state.crewEditingId = null;
+    renderCrew();
+  }
+
+  document.getElementById("backToCrew").addEventListener("click", back);
+  document.getElementById("cancelCrew").addEventListener("click", back);
+
+  document.getElementById("saveCrew").addEventListener("click", function () {
+    var n = (document.getElementById("crewName").value || "").trim();
+    var p = (document.getElementById("crewPhone").value || "").trim();
+    if (!n) { showToast("Name needed."); return; }
+    if (n.length > 32) { showToast("Name too long (max 32)."); return; }
+    if (!p) { showToast("Number needed."); return; }
+    // L5: permissive intl-format check. Belt-and-braces alongside B1's href escaping.
+    // L2 (v4): hard cap at 24 chars — E.164 max is 15 digits + separators.
+    if (!/^\+\d{1,3}[\s\d\-()]{6,}$/.test(p) || p.length > 24) {
+      showToast("Number needs country code, like +34 612...");
+      return;
+    }
+    if (existing) {
+      updateCrewMember(existing.id, n, p);
+      showToast("Saved.");
+    } else {
+      addCrewMember(n, p);
+      showToast("Crew added.");
+    }
+    setTimeout(back, 400);
+  });
+
+  if (existing) {
+    document.getElementById("deleteCrew").addEventListener("click", function () {
+      if (confirm("Remove " + existing.name + " from your crew?")) {
+        deleteCrewMember(existing.id);
+        showToast("Removed.");
+        setTimeout(back, 300);
+      }
+    });
+  }
+}
+
+/* -------- Render: SETTINGS -------- */
+function renderSettings() {
+  var s = lsGet(KEY_SETTINGS, { sound: true, vibration: true });
+  var html = '';
+  html += '<div class="header"><h1>Settings</h1></div>';
+
+  html += '<div class="row" id="rowSound">';
+  html += '<div><div class="label">Sound</div><div class="sub">Beep when timer ends</div></div>';
+  html += '<div class="toggle ' + (s.sound ? 'on' : '') + '"></div>';
+  html += '</div>';
+
+  // H2: hide the Vibration toggle on iOS — navigator.vibrate is Android-only,
+  // so showing the toggle here was a UI lie.
+  if (!IS_IOS) {
+    html += '<div class="row" id="rowVib">';
+    html += '<div><div class="label">Vibration</div><div class="sub">Buzz on rep + finish</div></div>';
+    html += '<div class="toggle ' + (s.vibration ? 'on' : '') + '"></div>';
+    html += '</div>';
+  }
+
+  html += '<div class="section-head">About</div>';
+  html += '<div class="row"><div><div class="label">SailStrong v3</div><div class="sub">Built for Lukas</div></div></div>';
+
+  html += '<div class="section-head">Danger zone</div>';
+  html += '<div class="row" id="rowReset"><div><div class="label danger">Reset all</div><div class="sub">Wipes streak, log, history. Crew kept.</div></div></div>';
+  html += '<div class="row" id="rowResetCrew"><div><div class="label danger">Clear crew</div><div class="sub">Removes all saved friends.</div></div></div>';
+
+  document.getElementById("screen").innerHTML = html;
+
+  document.getElementById("rowSound").addEventListener("click", function () {
+    var cur = lsGet(KEY_SETTINGS, { sound: true, vibration: true });
+    cur.sound = !cur.sound;
+    lsSet(KEY_SETTINGS, cur);
+    renderSettings();
+  });
+  if (!IS_IOS) {
+    document.getElementById("rowVib").addEventListener("click", function () {
+      var cur = lsGet(KEY_SETTINGS, { sound: true, vibration: true });
+      cur.vibration = !cur.vibration;
+      lsSet(KEY_SETTINGS, cur);
+      renderSettings();
+    });
+  }
+  document.getElementById("rowReset").addEventListener("click", function () {
+    // M3: two-step confirm. A 12yo reflex-tapping should not be one tap from wiping a 100-day streak.
+    if (!confirm("Reset all SailStrong workout data? Streak, log, history, anchor will reset. Crew is kept.")) return;
+    if (!confirm("Are you SURE? This can't be undone.")) return;
+    localStorage.removeItem(KEY_LOG);
+    localStorage.removeItem(KEY_STREAK);
+    localStorage.removeItem(KEY_LAST_ACTIVE);
+    localStorage.removeItem(KEY_ANCHOR);
+    initDefaults();
+    showToast("Reset complete.");
+    setTimeout(function () { go("today"); }, 400);
+  });
+  document.getElementById("rowResetCrew").addEventListener("click", function () {
+    var crew = lsGet(KEY_CREW, []);
+    var n = crew.length;
+    if (n === 0) { showToast("Crew is already empty."); return; }
+    // M3: two-step confirm with count.
+    if (!confirm("Remove all " + n + " crew member" + (n === 1 ? "" : "s") + "?")) return;
+    if (!confirm("Are you SURE? You'll need to add them again with their phone numbers.")) return;
+    lsSet(KEY_CREW, []);
+    showToast("Crew cleared.");
+    renderSettings();
+  });
+}
+
+/* -------- Sound / vibration -------- */
+function playBeep() {
+  var s = lsGet(KEY_SETTINGS, { sound: true, vibration: true });
+  if (!s.sound) return;
+  // ensureAudio() was called inside the user gesture (Start tap). Reuse the
+  // resumed context. Creating a new context here would be suspended on iOS.
+  if (!audioCtx || audioCtx.state !== "running") return;
+  try {
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.frequency.value = 880;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.5);
+  } catch (e) {}
+}
+function vibrate(ms) {
+  var s = lsGet(KEY_SETTINGS, { sound: true, vibration: true });
+  if (!s.vibration) return;
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+/* -------- Confetti / waves -------- */
+function fireConfetti() {
+  var colors = ["#D7263D", "#1B4FA0", "#F4C430", "#8DA9C4", "#50C878"];
+  var c = document.createElement("div");
+  c.className = "confetti";
+  for (var i = 0; i < 24; i++) {
+    var s = document.createElement("span");
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.background = colors[Math.floor(Math.random() * colors.length)];
+    s.style.animationDelay = (Math.random() * 0.4) + "s";
+    s.style.animationDuration = (1.2 + Math.random() * 0.8) + "s";
+    c.appendChild(s);
+  }
+  document.body.appendChild(c);
+  setTimeout(function () {
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }, 2200);
+}
+function bigCelebration() {
+  fireConfetti();
+  setTimeout(fireConfetti, 250);
+  setTimeout(fireConfetti, 500);
+  showToast(pickRandom(COACH.completion) || "Done.");
+  var w = document.getElementById("waves");
+  if (w) {
+    w.classList.add("show");
+    setTimeout(function () { w.classList.remove("show"); }, 3500);
+  }
+}
+
+/* -------- Toast -------- */
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+}
+
+/* -------- Nav -------- */
+function setActiveNav(name) {
+  var btns = document.querySelectorAll("#nav button");
+  for (var i = 0; i < btns.length; i++) {
+    if (name && btns[i].getAttribute("data-screen") === name) btns[i].classList.add("active");
+    else btns[i].classList.remove("active");
+  }
+}
+function go(name) {
+  // B3: ALWAYS kill any running timer + queued advance/completion timeouts before nav.
+  // Without this, a 60s plank started on Today keeps ticking on History and silently
+  // marks itself complete from another screen.
+  stopTimer();
+  state.screen = name;
+  setActiveNav(name);
+  if (name === "today") renderToday();
+  else if (name === "history") renderHistory();
+  else if (name === "crew") renderCrew();
+  else if (name === "settings") renderSettings();
+  flushCorruptionToast();
+}
+
+/* -------- Init -------- */
+function init() {
+  initDefaults();
+  checkStreakReset();
+  refreshMotivation();
+  var btns = document.querySelectorAll("#nav button");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      go(this.getAttribute("data-screen"));
+    });
+  }
+  if ("serviceWorker" in navigator) {
+    // H4: trigger update check on every load, log real failures (was a silent
+    // empty-catch — meaning a broken SW could keep an old version running forever
+    // with no signal).
+    navigator.serviceWorker.register("service-worker.js").then(function (reg) {
+      try { reg.update(); } catch (e) {}
+    }).catch(function (e) {
+      console.warn("SW registration failed:", e);
+    });
+    // When v3 SW takes over (skipWaiting + clients.claim in the SW), reload once
+    // so the page is served by the new SW and any stale HTML is replaced.
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
+  }
+  go("today");
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>

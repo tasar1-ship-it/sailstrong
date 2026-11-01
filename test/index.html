@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B2545">
+<title>SailStrong v4 — Test Mission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B2545;
+    --navy-deep: #061629;
+    --navy-mid: #134074;
+    --steel: #8DA9C4;
+    --cream: #EEF4ED;
+    --cream-dim: rgba(238, 244, 237, 0.65);
+    --signal-red: #C8442A;
+    --signal-yellow: #F2C14E;
+    --signal-green: #5BA46C;
+    --pass: #5BA46C;
+    --partial: #F2C14E;
+    --fail: #C8442A;
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--navy-deep);
+    color: var(--cream);
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at top, rgba(19, 64, 116, 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(141, 169, 196, 0.08) 0%, transparent 50%),
+      var(--navy-deep);
+    background-attachment: fixed;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  /* Subtle noise grain */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n'><feTurbulence baseFrequency='0.9' /></filter><rect width='100' height='100' filter='url(%23n)' /></svg>");
+    z-index: 1;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    position: relative;
+    z-index: 2;
+  }
+  /* ================== HEADER ================== */
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0 16px;
+    border-bottom: 1px dashed rgba(141, 169, 196, 0.25);
+    margin-bottom: 28px;
+  }
+  .topbar-flags { display: flex; gap: 4px; }
+  .topbar-flag { width: 18px; height: 22px; }
+  .topbar-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--steel);
+    text-transform: uppercase;
+  }
+  .topbar-status {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--cream-dim);
+  }
+  .topbar-status .dot {
+    display: inline-block; width: 8px; height: 8px;
+    background: var(--signal-green);
+    border-radius: 50%;
+    margin-right: 6px;
+    box-shadow: 0 0 8px var(--signal-green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero {
+    margin-bottom: 36px;
+    animation: heroIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--signal-yellow);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Anton', 'Impact', sans-serif;
+    font-size: clamp(40px, 9vw, 64px);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 .accent { color: var(--signal-yellow); }
+  .lede {
+    color: var(--cream-dim);
+    font-size: 16px;
+    max-width: 56ch;
+  }
+  .lede strong { color: var(--cream); }
+
+  /* ================== PROGRESS RAIL ================== */
+  .progress-rail {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 28px 0 32px;
+  }
+  .pip {
+    height: 6px;
+    background: rgba(141, 169, 196, 0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pip.pass { background: var(--pass); box-shadow: 0 0 12px rgba(91, 164, 108, 0.5); }
+  .pip.partial { background: var(--partial); box-shadow: 0 0 12px rgba(242, 193, 78, 0.5); }
+  .pip.fail { background: var(--fail); box-shadow: 0 0 12px rgba(200, 68, 42, 0.5); }
+
+  /* ================== MISSION CARDS ================== */
+  .mission {
+    background: linear-gradient(180deg, rgba(19, 64, 116, 0.4) 0%, rgba(11, 37, 69, 0.6) 100%);
+    border: 1px solid rgba(141, 169, 196, 0.18);
+    border-radius: 4px;
+    padding: 24px 22px;
+    margin-bottom: 20px;
+    position: relative;
+    box-shadow: var(--shadow);
+    animation: missionIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .mission:nth-of-type(1) { animation-delay: 0.1s; }
+  .mission:nth-of-type(2) { animation-delay: 0.2s; }
+  .mission:nth-of-type(3) { animation-delay: 0.3s; }
+  @keyframes missionIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .mission.is-done {
+    border-color: rgba(91, 164, 108, 0.35);
+  }
+  .mission.is-fail {
+    border-color: rgba(200, 68, 42, 0.4);
+  }
+  .mission.is-partial {
+    border-color: rgba(242, 193, 78, 0.4);
+  }
+
+  .mission-head {
+    display: flex; gap: 16px; align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .flag {
+    width: 56px; height: 70px;
+    flex-shrink: 0;
+    border: 1px solid rgba(238, 244, 237, 0.15);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .flag svg { display: block; width: 100%; height: 100%; }
+  .mission-title-block { flex: 1; min-width: 0; }
+  .mission-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--steel);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .mission-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(22px, 5vw, 28px);
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .why {
+    background: rgba(11, 22, 41, 0.5);
+    border-left: 3px solid var(--signal-yellow);
+    padding: 12px 14px;
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    color: var(--cream-dim);
+    border-radius: 0 4px 4px 0;
+  }
+  .why strong { color: var(--cream); }
+
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    margin-bottom: 18px;
+  }
+  .steps li {
+    counter-increment: step;
+    padding: 10px 0 10px 40px;
+    position: relative;
+    font-size: 15.5px;
+    border-bottom: 1px dashed rgba(141, 169, 196, 0.12);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0; top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--signal-yellow);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .steps li strong, .steps li b { color: var(--cream); }
+
+  .verdicts {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .verdict-row {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(11, 22, 41, 0.5);
+    border: 1px solid rgba(141, 169, 196, 0.1);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    align-items: flex-start;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .verdict-row:active { transform: scale(0.98); }
+  .verdict-row .icon {
+    font-size: 22px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .verdict-row .label {
+    font-size: 14.5px;
+    color: var(--cream);
+  }
+  .verdict-row .label .head {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .verdict-row.is-pass {
+    background: rgba(91, 164, 108, 0.12);
+    border-color: var(--pass);
+  }
+  .verdict-row.is-partial {
+    background: rgba(242, 193, 78, 0.12);
+    border-color: var(--partial);
+  }
+  .verdict-row.is-fail {
+    background: rgba(200, 68, 42, 0.12);
+    border-color: var(--fail);
+  }
+  .verdict-row.is-disabled {
+    opacity: 0.35;
+  }
+
+  /* ================== REPORT CARD ================== */
+  .report {
+    margin-top: 36px;
+    padding: 28px 24px;
+    background: linear-gradient(180deg, rgba(19, 64, 116, 0.55) 0%, rgba(11, 37, 69, 0.85) 100%);
+    border: 1px solid rgba(141, 169, 196, 0.25);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: none;
+  }
+  .report.show {
+    display: block;
+    animation: reportIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes reportIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .report-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--signal-yellow);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .report h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .report-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0 24px;
+  }
+  .summary-card {
+    background: rgba(11, 22, 41, 0.5);
+    border: 1px solid rgba(141, 169, 196, 0.15);
+    padding: 14px 12px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .summary-card .num {
+    font-family: 'Anton', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .summary-card .lab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+  .summary-card.pass .num { color: var(--pass); }
+  .summary-card.partial .num { color: var(--partial); }
+  .summary-card.fail .num { color: var(--fail); }
+
+  .actions { display: grid; gap: 10px; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--signal-yellow);
+    color: var(--navy-deep);
+    box-shadow: 0 4px 16px rgba(242, 193, 78, 0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(242, 193, 78, 0.45); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream-dim);
+    border: 1px solid rgba(141, 169, 196, 0.25);
+  }
+
+  /* ================== FOOTER ================== */
+  .foot {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px dashed rgba(141, 169, 196, 0.25);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--cream-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ================== TOAST ================== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy-mid);
+    color: var(--cream);
+    padding: 14px 22px;
+    border-radius: 4px;
+    border: 1px solid var(--steel);
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 100;
+    max-width: 80vw;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ================== CONFETTI ================== */
+  .confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 8px; height: 12px;
+    pointer-events: none;
+    z-index: 50;
+    animation: fall 2.5s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-flags">
+      <!-- Three mini signal flags as a stripe of identity -->
+      <svg class="topbar-flag" viewBox="0 0 18 22"><rect width="18" height="22" fill="#134074"/><polygon points="0,0 18,11 0,22" fill="#EEF4ED"/></svg>
+      <svg class="topbar-flag" viewBox="0 0 18 22"><rect width="9" height="11" fill="#F2C14E"/><rect x="9" width="9" height="11" fill="#0B2545"/><rect y="11" width="9" height="11" fill="#0B2545"/><rect x="9" y="11" width="9" height="11" fill="#F2C14E"/></svg>
+      <svg class="topbar-flag" viewBox="0 0 18 22"><rect width="18" height="22" fill="#EEF4ED"/><polygon points="9,0 18,11 9,22" fill="#134074"/><polygon points="0,8 9,11 0,14" fill="#EEF4ED"/></svg>
+    </div>
+    <div class="topbar-text">SailStrong / v4 / Test Bench</div>
+    <div class="topbar-status"><span class="dot"></span>LIVE</div>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="eyebrow">Mission Briefing — for Lukas</div>
+    <h1>Three<br>tests.<br><span class="accent">Five min.</span></h1>
+    <p class="lede">The new SailStrong is on your phone. Before you use it for real, I need you to test <strong>three things</strong>. You're not pretending — this is real testing. The app gets better because you check it.</p>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-rail">
+    <div class="pip" id="pip-1"></div>
+    <div class="pip" id="pip-2"></div>
+    <div class="pip" id="pip-3"></div>
+  </div>
+
+  <!-- ============== MISSION 1 ============== -->
+  <section class="mission" id="m1">
+    <div class="mission-head">
+      <div class="flag">
+        <!-- ICS Flag "S" (Sierra) — white square with blue square inside -->
+        <svg viewBox="0 0 56 70" preserveAspectRatio="none">
+          <rect width="56" height="70" fill="#EEF4ED"/>
+          <rect x="13" y="17" width="30" height="36" fill="#134074"/>
+        </svg>
+      </div>
+      <div class="mission-title-block">
+        <div class="mission-num">Mission 01 — H1</div>
+        <div class="mission-title">Side plank — does it wait for you?</div>
+      </div>
+    </div>
+
+    <div class="why">
+      <strong>The old version flipped to side 2 by itself</strong> in less than a second. Way too fast — no time to switch. The new one should wait for you to tap.
+    </div>
+
+    <ol class="steps">
+      <li>Open SailStrong → tap <strong>Side plank</strong> (or single-leg balance — anything with two sides).</li>
+      <li>Tap <strong>Start</strong>.</li>
+      <li>Hold the side plank for the full 30 seconds.</li>
+      <li>When it beeps, look at the screen.</li>
+    </ol>
+
+    <div class="verdicts" data-mission="1">
+      <div class="verdict-row" data-result="pass">
+        <div class="icon">✅</div>
+        <div class="label"><span class="head">It works</span>Screen says "Side 2 of 2" with a Start button. Timer is NOT counting. It waits for you.</div>
+      </div>
+      <div class="verdict-row" data-result="fail">
+        <div class="icon">❌</div>
+        <div class="label"><span class="head">It's broken</span>Side 2 starts running on its own.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== MISSION 2 ============== -->
+  <section class="mission" id="m2">
+    <div class="mission-head">
+      <div class="flag">
+        <!-- ICS Flag "L" (Lima) — yellow/black quarters -->
+        <svg viewBox="0 0 56 70" preserveAspectRatio="none">
+          <rect width="28" height="35" fill="#F2C14E"/>
+          <rect x="28" width="28" height="35" fill="#0B2545"/>
+          <rect y="35" width="28" height="35" fill="#0B2545"/>
+          <rect x="28" y="35" width="28" height="35" fill="#F2C14E"/>
+        </svg>
+      </div>
+      <div class="mission-title-block">
+        <div class="mission-num">Mission 02 — M2</div>
+        <div class="mission-title">Locked phone — does the beep work?</div>
+      </div>
+    </div>
+
+    <div class="why">
+      <strong>iPhones sometimes mute apps when you lock the screen.</strong> We changed something to fix that. Need to see if it actually works on your phone.
+    </div>
+
+    <ol class="steps">
+      <li>Tap <strong>Plank</strong> → tap <strong>Start</strong>.</li>
+      <li>When the timer reads about <strong>50 seconds</strong>, lock your phone (press the side button).</li>
+      <li>Count to 30 in your head.</li>
+      <li>Unlock the phone.</li>
+    </ol>
+
+    <div class="verdicts" data-mission="2">
+      <div class="verdict-row" data-result="pass">
+        <div class="icon">✅</div>
+        <div class="label"><span class="head">Best result</span>You heard a beep while the phone was locked.</div>
+      </div>
+      <div class="verdict-row" data-result="partial">
+        <div class="icon">🟡</div>
+        <div class="label"><span class="head">Still OK</span>No beep, but when you unlocked the screen showed the plank was finished. iPhone is allowed to do this — not your fault, not the app's.</div>
+      </div>
+      <div class="verdict-row" data-result="fail">
+        <div class="icon">❌</div>
+        <div class="label"><span class="head">Broken</span>Screen looks frozen or wrong after unlock.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== MISSION 3 ============== -->
+  <section class="mission" id="m3">
+    <div class="mission-head">
+      <div class="flag">
+        <!-- ICS Flag "A" (Alpha) — white/blue swallowtail -->
+        <svg viewBox="0 0 56 70" preserveAspectRatio="none">
+          <rect width="28" height="70" fill="#EEF4ED"/>
+          <polygon points="28,0 56,0 56,70 28,70 44,35" fill="#134074"/>
+        </svg>
+      </div>
+      <div class="mission-title-block">
+        <div class="mission-num">Mission 03 — Offline</div>
+        <div class="mission-title">Airplane mode — does it still open?</div>
+      </div>
+    </div>
+
+    <div class="why">
+      <strong>SailStrong should work even with no internet</strong> — like on a plane, or at a regatta with bad signal.
+    </div>
+
+    <ol class="steps">
+      <li>Make sure SailStrong opened at least once today.</li>
+      <li>Turn on <strong>Airplane mode</strong> in iPhone Settings.</li>
+      <li>Force-quit SailStrong: swipe up from the bottom, then swipe the SailStrong card up to close it.</li>
+      <li>Tap the SailStrong icon to open it again.</li>
+    </ol>
+
+    <div class="verdicts" data-mission="3">
+      <div class="verdict-row" data-result="pass">
+        <div class="icon">✅</div>
+        <div class="label"><span class="head">It works</span>Today screen shows up like normal. You can tap a workout and the timer runs.</div>
+      </div>
+      <div class="verdict-row" data-result="fail">
+        <div class="icon">❌</div>
+        <div class="label"><span class="head">Broken</span>Spinner forever, or "no internet" message.</div>
+      </div>
+    </div>
+
+    <div class="why" style="border-left-color: var(--signal-red); margin-top: 14px;">
+      Don't forget to <strong>turn airplane mode back off</strong> when you're done.
+    </div>
+  </section>
+
+  <!-- ============== REPORT CARD ============== -->
+  <section class="report" id="report">
+    <div class="report-head">▸ Mission Report</div>
+    <h2 id="reportTitle">All three logged.</h2>
+    <p class="lede" id="reportLede">Strong work, Lukas. Here's what to send to Dad.</p>
+
+    <div class="report-summary">
+      <div class="summary-card pass">
+        <div class="num" id="cnt-pass">0</div>
+        <div class="lab">Pass</div>
+      </div>
+      <div class="summary-card partial">
+        <div class="num" id="cnt-partial">0</div>
+        <div class="lab">Partial</div>
+      </div>
+      <div class="summary-card fail">
+        <div class="num" id="cnt-fail">0</div>
+        <div class="lab">Fail</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="copyBtn">Copy Report for Dad ⛵</button>
+      <button class="btn btn-ghost" id="resetBtn">Start Over</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="foot">
+    <span>SailStrong / v4 / 2026</span>
+    <span id="lastSaved">— —</span>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* iOS-Safari-friendly: var + function declarations only, like SailStrong itself. */
+  var KEY = "ss_lukas_test_v4";
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return { 1: null, 2: null, 3: null };
+      return JSON.parse(raw);
+    } catch (e) { return { 1: null, 2: null, 3: null }; }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    var ls = document.getElementById("lastSaved");
+    if (ls) {
+      var d = new Date();
+      var hh = String(d.getHours()).padStart(2, "0");
+      var mm = String(d.getMinutes()).padStart(2, "0");
+      ls.textContent = "Saved " + hh + ":" + mm;
+    }
+  }
+
+  var state = loadState();
+
+  function applyMissionState(missionId) {
+    var result = state[missionId];
+    var section = document.getElementById("m" + missionId);
+    var rows = section.querySelectorAll(".verdict-row");
+    var pip = document.getElementById("pip-" + missionId);
+
+    section.classList.remove("is-done", "is-fail", "is-partial");
+    pip.classList.remove("pass", "partial", "fail");
+
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.remove("is-pass", "is-partial", "is-fail", "is-disabled");
+    }
+
+    if (result) {
+      for (var j = 0; j < rows.length; j++) {
+        var rowResult = rows[j].getAttribute("data-result");
+        if (rowResult === result) {
+          rows[j].classList.add("is-" + result);
+        } else {
+          rows[j].classList.add("is-disabled");
+        }
+      }
+      if (result === "pass") {
+        section.classList.add("is-done");
+        pip.classList.add("pass");
+      } else if (result === "partial") {
+        section.classList.add("is-partial");
+        pip.classList.add("partial");
+      } else if (result === "fail") {
+        section.classList.add("is-fail");
+        pip.classList.add("fail");
+      }
+    }
+  }
+
+  function applyAll() {
+    applyMissionState(1);
+    applyMissionState(2);
+    applyMissionState(3);
+    updateReport();
+  }
+
+  function updateReport() {
+    var p = 0, pa = 0, f = 0;
+    var keys = [1, 2, 3];
+    for (var i = 0; i < keys.length; i++) {
+      var r = state[keys[i]];
+      if (r === "pass") p++;
+      else if (r === "partial") pa++;
+      else if (r === "fail") f++;
+    }
+    document.getElementById("cnt-pass").textContent = p;
+    document.getElementById("cnt-partial").textContent = pa;
+    document.getElementById("cnt-fail").textContent = f;
+
+    var report = document.getElementById("report");
+    var allDone = (state[1] && state[2] && state[3]);
+    if (allDone) {
+      report.classList.add("show");
+      var title = document.getElementById("reportTitle");
+      var lede = document.getElementById("reportLede");
+      if (p === 3) {
+        title.textContent = "Three for three.";
+        lede.textContent = "All three missions passed. Send Dad the good news.";
+      } else if (f === 0) {
+        title.textContent = "Solid work.";
+        lede.textContent = "No real failures. The yellow ones are fine — Dad will explain.";
+      } else {
+        title.textContent = "Logged. Tell Dad.";
+        lede.textContent = "Something didn't work right. The report below has the details he needs.";
+      }
+      // Confetti only on first all-pass transition
+      if (p === 3 && !report.dataset.celebrated) {
+        report.dataset.celebrated = "1";
+        fireConfetti();
+      }
+    } else {
+      report.classList.remove("show");
+    }
+  }
+
+  function fireConfetti() {
+    var colors = ["#F2C14E", "#5BA46C", "#8DA9C4", "#EEF4ED", "#C8442A"];
+    for (var i = 0; i < 36; i++) {
+      var p = document.createElement("div");
+      p.className = "confetti-piece";
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDelay = (Math.random() * 0.5) + "s";
+      p.style.animationDuration = (2 + Math.random() * 1.5) + "s";
+      document.body.appendChild(p);
+      (function (el) {
+        setTimeout(function () { el.remove(); }, 4000);
+      })(p);
+    }
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+
+  // Wire up verdict clicks
+  var allRows = document.querySelectorAll(".verdict-row");
+  for (var i = 0; i < allRows.length; i++) {
+    allRows[i].addEventListener("click", function (e) {
+      var row = e.currentTarget;
+      var parent = row.parentElement;
+      var mission = parent.getAttribute("data-mission");
+      var result = row.getAttribute("data-result");
+      // Toggle: tapping the same answer clears it
+      if (state[mission] === result) {
+        state[mission] = null;
+      } else {
+        state[mission] = result;
+      }
+      saveState(state);
+      applyMissionState(mission);
+      updateReport();
+      // If a mission was just answered, scroll to the next one
+      if (state[mission] && parseInt(mission, 10) < 3) {
+        var nextId = "m" + (parseInt(mission, 10) + 1);
+        var next = document.getElementById(nextId);
+        if (next) {
+          setTimeout(function () { next.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
+        }
+      } else if (state[mission] && mission === "3") {
+        // Scroll to report
+        setTimeout(function () {
+          var rep = document.getElementById("report");
+          if (rep && rep.classList.contains("show")) rep.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 250);
+      }
+    });
+  }
+
+  // Copy report button
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var emoji = function (r) { return r === "pass" ? "✅" : r === "partial" ? "🟡" : r === "fail" ? "❌" : "—"; };
+    var labels = { pass: "PASS", partial: "PARTIAL", fail: "FAIL" };
+    var lines = [];
+    lines.push("⛵ SailStrong v4 — Lukas's Test Report");
+    lines.push("");
+    lines.push("Mission 1 (Side plank waits): " + emoji(state[1]) + " " + (labels[state[1]] || "—"));
+    lines.push("Mission 2 (Locked-phone beep): " + emoji(state[2]) + " " + (labels[state[2]] || "—"));
+    lines.push("Mission 3 (Airplane mode opens): " + emoji(state[3]) + " " + (labels[state[3]] || "—"));
+    lines.push("");
+    var d = new Date();
+    lines.push("Tested: " + d.toLocaleString());
+    var text = lines.join("\n");
+
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(function () {
+        copyFallback(text);
+      });
+    } else {
+      copyFallback(text);
+    }
+  });
+
+  function copyFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("Copied. Paste to Dad.");
+      }, function () {
+        legacyCopy(text);
+      });
+    } else {
+      legacyCopy(text);
+    }
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("Copied. Paste to Dad."); }
+    catch (e) { showToast("Could not copy — screenshot the report instead."); }
+    document.body.removeChild(ta);
+  }
+
+  // Reset button
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!confirm("Start over from Mission 1?")) return;
+    state = { 1: null, 2: null, 3: null };
+    saveState(state);
+    var report = document.getElementById("report");
+    delete report.dataset.celebrated;
+    applyAll();
+    document.getElementById("m1").scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast("Reset. Good luck.");
+  });
+
+  // Init
+  applyAll();
+  if (state[1] || state[2] || state[3]) {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    document.getElementById("lastSaved").textContent = "Loaded " + hh + ":" + mm;
+  } else {
+    document.getElementById("lastSaved").textContent = "Ready";
+  }
+</script>
+</body>
+</html>
